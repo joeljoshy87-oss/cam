@@ -16,17 +16,25 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Create missing env and keystore files
+      - name: Find project and build APK
         run: |
-          echo 'GEMINI_API_KEY="NONE"' > .env.example
-          echo 'GEMINI_API_KEY="NONE"' > .env
-          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-
-      - name: Build Debug APK
-        run: gradle assembleDebug
+          BUILD_FILE=$(find . -maxdepth 3 \( -name "build.gradle" -o -name "build.gradle.kts" \) | head -n 1)
+          if [ -n "$BUILD_FILE" ]; then
+            PROJECT_DIR=$(dirname "$BUILD_FILE")
+            echo "Found Android project in: $PROJECT_DIR"
+            cd "$PROJECT_DIR"
+            echo 'GEMINI_API_KEY="NONE"' > .env.example
+            echo 'GEMINI_API_KEY="NONE"' > .env
+            keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            gradle assembleDebug
+          else
+            echo "No Android Gradle files found. Here are the files in your repository:"
+            ls -la
+            exit 1
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
