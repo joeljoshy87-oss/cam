@@ -1,0 +1,6 @@
+{
+  "name": "DualLink Studio",
+  "description": "Ultra-low-latency dual-camera multichannel RTMP broadcaster and Termux stream relay powered by WebCodecs H.264 Annex-B.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
